@@ -1,0 +1,15 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib", "node_modules"]
+solc = "0.8.30"
+evm_version = "shanghai"
+remappings = [
+    "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+
+# X Layer Testnet (Terigon) — verify against official OKX docs before deploying.
+# Chain ID: 1952 (0x7a0), gas token: OKB.
+[rpc_endpoints]
+xlayer_testnet = "${XLAYER_TESTNET_RPC}"

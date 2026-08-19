@@ -1,0 +1,12 @@
+{
+  "network": "xlayer-testnet",
+  "chainId": 1952,
+  "explorer": "https://www.oklink.com/xlayer-test",
+  "deployedAt": null,
+  "deployer": null,
+  "CommitmentRegistry": "0x0000000000000000000000000000000000000000",
+  "MockUSDT": "0x0000000000000000000000000000000000000000",
+  "MockABC": "0x0000000000000000000000000000000000000000",
+  "MockSwapAdapter": "0x0000000000000000000000000000000000000000",
+  "note": "Placeholder — run foundry/scripts-node/deploy.mjs (or forge script) with a funded testnet key to fill these in. The frontend reads this file automatically."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "commitlayer-foundry",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CommitLayer smart contracts — Foundry project. solc-js/ganache scripts are provided for environments without forge.",
+  "scripts": {
+    "compile": "node scripts-node/compile.mjs && node scripts-node/export-abis.mjs",
+    "test": "node scripts-node/test.mjs",
+    "test:forge": "forge test -vvv",
+    "deploy": "node scripts-node/deploy.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "ethers": "^6.0.0",
+    "ganache": "^7.9.0",
+    "solc": "0.8.30"
+  },
+  "devDependencies": {}
+}
