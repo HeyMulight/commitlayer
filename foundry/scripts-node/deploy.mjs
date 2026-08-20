@@ -41,8 +41,9 @@ async function main() {
     console.log(`deploy ${name} tx: ${tx.hash}`);
     await c.waitForDeployment();
     const addr = await c.getAddress();
+    const receipt = await provider.getTransactionReceipt(tx.hash);
     console.log(`${name}: ${addr}`);
-    return { contract: c, addr, txHash: tx.hash };
+    return { contract: c, addr, txHash: tx.hash, block: receipt?.blockNumber ?? null };
   }
 
   const registry = await deploy("CommitmentRegistry");
@@ -59,10 +60,18 @@ async function main() {
     explorer: "https://www.oklink.com/xlayer-test",
     deployedAt: new Date().toISOString(),
     deployer: wallet.address,
+    deployBlock: registry.block,
     CommitmentRegistry: registry.addr,
     MockUSDT: usdt.addr,
     MockABC: abc.addr,
     MockSwapAdapter: adapter.addr,
+    deployTxs: {
+      CommitmentRegistry: registry.txHash,
+      MockUSDT: usdt.txHash,
+      MockABC: abc.txHash,
+      MockSwapAdapter: adapter.txHash,
+      seedAdapterInventory: seedTx.hash,
+    },
     note: "X Layer Testnet demo assets — no real value. MockSwapAdapter is a demo router, NOT OKX DEX.",
   };
   const outPath = path.join(root, "..", "deployments", "xlayer-testnet.json");

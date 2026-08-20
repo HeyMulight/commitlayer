@@ -15,6 +15,7 @@ export const DEPLOYMENTS = deployments as {
   explorer: string;
   deployedAt: string | null;
   deployer: string | null;
+  deployBlock?: number;
   CommitmentRegistry: `0x${string}`;
   MockUSDT: `0x${string}`;
   MockABC: `0x${string}`;

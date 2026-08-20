@@ -17,6 +17,37 @@ const createdEvent = parseAbiItem(
   "event CommitmentCreated(uint256 indexed id, uint8 indexed commitmentType, address indexed creator, address commitmentContract, bytes32 sourceHash, bytes32 termsHash, string sourceUri)"
 );
 
+// X Layer testnet RPCs cap eth_getLogs range (official: 100 blocks, drpc: 10k).
+// Scan forward from the deploy block in adaptive windows so event reads always work.
+const LOG_WINDOW = 9_000n;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function getLogsChunked(client: PublicClient, params: Record<string, unknown>): Promise<any[]> {
+  const latest = await client.getBlockNumber();
+  const startBlock = BigInt(DEPLOYMENTS.deployBlock ?? 0);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const out: any[] = [];
+  let window = LOG_WINDOW;
+  let from = startBlock;
+  while (from <= latest) {
+    const to = from + window - 1n > latest ? latest : from + window - 1n;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const logs = await client.getLogs({ ...(params as any), fromBlock: from, toBlock: to });
+      out.push(...logs);
+      from = to + 1n;
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e);
+      if (window > 50n && /range|limit|exceed|max|block/i.test(msg)) {
+        window = window / 4n;
+        continue; // retry same range with a smaller window
+      }
+      throw e;
+    }
+  }
+  return out;
+}
+
 export type RegistryEntry = {
   id: bigint;
   type: CommitmentType;
@@ -32,10 +63,9 @@ export type RegistryEntry = {
 export async function listCommitments(client: PublicClient): Promise<RegistryEntry[]> {
   if (!REGISTRY_DEPLOYED) return [];
   try {
-    const logs = await client.getLogs({
+    const logs = await getLogsChunked(client, {
       address: DEPLOYMENTS.CommitmentRegistry,
       event: createdEvent,
-      fromBlock: 0n,
     });
     return logs.map((l) => ({
       id: l.args.id!,
@@ -201,47 +231,41 @@ export async function fetchTimeline(client: PublicClient, type: CommitmentType, 
   const items: TimelineItem[] = [];
   try {
     if (type === "BUYBACK") {
-      const funded = await client.getLogs({
+      const funded = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event Funded(address indexed funder, uint256 amount, uint256 fundedAmount)"),
-        fromBlock: 0n,
       });
       for (const l of funded)
         items.push({ label: "Funded", detail: `${formatUnits(l.args.amount!, 6)} spend token`, txHash: l.transactionHash, blockNumber: l.blockNumber });
-      const exec = await client.getLogs({
+      const exec = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event BuybackExecuted(uint256 spendAmount, uint256 receivedAmount, uint256 spentAmount, uint256 remainingToSpend)"),
-        fromBlock: 0n,
       });
       for (const l of exec)
         items.push({ label: "Buyback executed", detail: `${formatUnits(l.args.spendAmount!, 6)} spent`, txHash: l.transactionHash, blockNumber: l.blockNumber });
     } else if (type === "TOKEN_LOCK") {
-      const funded = await client.getLogs({
+      const funded = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event Funded(address indexed funder, uint256 amount, uint256 fundedAmount)"),
-        fromBlock: 0n,
       });
       for (const l of funded)
         items.push({ label: "Locked", detail: "tokens transferred to vault", txHash: l.transactionHash, blockNumber: l.blockNumber });
-      const wd = await client.getLogs({
+      const wd = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event Withdrawn(address indexed beneficiary, uint256 amount)"),
-        fromBlock: 0n,
       });
       for (const l of wd)
         items.push({ label: "Withdrawn", detail: "beneficiary withdrew after unlock", txHash: l.transactionHash, blockNumber: l.blockNumber });
     } else {
-      const funded = await client.getLogs({
+      const funded = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event Funded(address indexed funder, uint256 amount, uint256 reservedAmount)"),
-        fromBlock: 0n,
       });
       for (const l of funded)
         items.push({ label: "Reserved", detail: "airdrop reserve funded", txHash: l.transactionHash, blockNumber: l.blockNumber });
-      const claimed = await client.getLogs({
+      const claimed = await getLogsChunked(client, {
         address: addr,
         event: parseAbiItem("event Claimed(address indexed account, uint256 amount)"),
-        fromBlock: 0n,
       });
       for (const l of claimed)
         items.push({ label: "Claimed", detail: `${l.args.account}`, txHash: l.transactionHash, blockNumber: l.blockNumber });

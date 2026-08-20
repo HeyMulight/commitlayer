@@ -2,11 +2,35 @@
   "network": "xlayer-testnet",
   "chainId": 1952,
   "explorer": "https://www.oklink.com/xlayer-test",
-  "deployedAt": null,
-  "deployer": null,
-  "CommitmentRegistry": "0x0000000000000000000000000000000000000000",
-  "MockUSDT": "0x0000000000000000000000000000000000000000",
-  "MockABC": "0x0000000000000000000000000000000000000000",
-  "MockSwapAdapter": "0x0000000000000000000000000000000000000000",
-  "note": "Placeholder — run foundry/scripts-node/deploy.mjs (or forge script) with a funded testnet key to fill these in. The frontend reads this file automatically."
+  "deployedAt": "2026-08-20T15:05:08.447Z",
+  "deployer": "0xdc885E8f49B8F12a9bEd10df03942bEe05eEAF70",
+  "deployBlock": 38779459,
+  "CommitmentRegistry": "0xb527F961c24A73b7deb11aa397b83dC0541da410",
+  "MockUSDT": "0x19b13Fb665c2740616B19badeaA951438F3973A9",
+  "MockABC": "0xF7f94b3e36C14Fa382b2c406aE02F061EC4Fc3d1",
+  "MockSwapAdapter": "0x85622d1FBFcd033187F6ac6B5792BAA2CCe2491C",
+  "deployTxs": {
+    "CommitmentRegistry": "0xb28cc50255d1f69764a3d2d91b39b59a286ad77df2a98806f02fb2f0a8e26c47",
+    "MockUSDT": "0x56a2bd2e6e326cfce7b51df08dc2ac73539805a82d67f36897b5add418692a0d",
+    "MockABC": "0x6c0562ab6c53c3592160d3d1a6d9f29a60d6a3a9e32a5ba710c35c7bd086fd1b",
+    "MockSwapAdapter": "0x8cc44c6fc1e17f77ce6f2868cd386fb24d9748b6ecd106e1438d872041a87d19",
+    "seedAdapterInventory": "0x1acec747eabce9263c6b10cac99033317090a1437acefe7e2f3e39db5d3216d1"
+  },
+  "note": "X Layer Testnet demo assets — no real value. MockSwapAdapter is a demo router, NOT OKX DEX.",
+  "demo": {
+    "announcement": "We will use at least 100,000 USDC to repurchase ABC before August 31.",
+    "commitmentType": "BUYBACK",
+    "commitment": "0xe00F8D4E210595d4a17fEFA730E484322Ce9155C",
+    "creator": "0xdc885E8f49B8F12a9bEd10df03942bEe05eEAF70",
+    "deadline": 1789831808,
+    "sourceHash": "0x9eb5ae275f9e02d6607778fcc1821cc08e3a61607a08d60ef775adba31a8c2e7",
+    "termsHash": "0xa1ece077df034c1c2484f969228cb019b00aa5641c3439c415f62d71ac2bd543",
+    "txs": {
+      "mint": "0x69c7b26b2c36e7538a427c21bc1e3407a6745add8d2fa77de7ddece71fa7f787",
+      "create": "0xc3bb013252ecf4ad2143caa3037a1c463dafee5c19025bf26531fb4b7c478136",
+      "approve": "0x639376fb9bae3422f1acf8be7398b37f3a6a4695bfea35bc8c687f00c273e810",
+      "fund": "0xb5d1350d792c412a21683105964a5c9dfda778e5316c7f44ec4fff05070a19b2",
+      "executeBuyback": "0x5939ac3d1a6f6bdc2ab2cde693a7589eb1ebe7e3ddbc6300a8e55a3ee27385bf"
+    }
+  }
 }
