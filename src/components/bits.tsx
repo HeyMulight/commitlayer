@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { txUrl, addressUrl } from "@/lib/chains/xlayer";
 import type { TxState } from "@/hooks/useTx";
+import { useT } from "@/lib/i18n";
 
 export function StatusDot({ tone }: { tone: "green" | "red" | "gray" | "white" }) {
   const c =
@@ -15,6 +16,7 @@ export function StatusDot({ tone }: { tone: "green" | "red" | "gray" | "white" }
 }
 
 export function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   const tone =
     status === "FUNDED" || status === "FULFILLED" || status === "LOCKED" || status === "RESERVED"
       ? "text-emerald-400 border-emerald-800"
@@ -23,12 +25,13 @@ export function StatusBadge({ status }: { status: string }) {
         : "text-zinc-300 border-border";
   return (
     <span className={`font-mono text-[10px] uppercase tracking-[0.15em] border px-2 py-0.5 ${tone}`}>
-      {status}
+      {t(status)}
     </span>
   );
 }
 
 export function ExplorerTx({ hash, label }: { hash: string; label?: string }) {
+  const t = useT();
   return (
     <a
       href={txUrl(hash)}
@@ -36,7 +39,7 @@ export function ExplorerTx({ hash, label }: { hash: string; label?: string }) {
       rel="noreferrer"
       className="font-mono text-xs text-zinc-300 underline decoration-zinc-600 underline-offset-4 hover:text-white hover:decoration-white break-all"
     >
-      {label ?? "View on X Layer Explorer"} ↗
+      {label ? t(label) : t("View on X Layer Explorer")} ↗
     </a>
   );
 }
@@ -55,14 +58,15 @@ export function ExplorerAddr({ addr, label }: { addr: string; label?: string }) 
 }
 
 export function TxProgress({ state, error }: { state: TxState; error: string | null }) {
+  const t = useT();
   if (state === "idle") return null;
   const steps: Record<TxState, string> = {
     idle: "",
-    "awaiting-wallet": "Confirm in wallet…",
-    submitted: "Submitted",
-    confirming: "Confirming on X Layer…",
-    success: "Success",
-    failed: "Failed",
+    "awaiting-wallet": t("Confirm in wallet…"),
+    submitted: t("Submitted"),
+    confirming: t("Confirming on X Layer…"),
+    success: t("Success"),
+    failed: t("Failed"),
   };
   const busy = state === "awaiting-wallet" || state === "submitted" || state === "confirming";
   return (
@@ -71,7 +75,7 @@ export function TxProgress({ state, error }: { state: TxState; error: string | n
         {busy && <span className="inline-block animate-pulse mr-1">●</span>}
         {steps[state]}
       </span>
-      {state === "failed" && error && <div className="text-red-400/80 mt-1">{error}</div>}
+      {state === "failed" && error && <div className="text-red-400/80 mt-1">{t(error)}</div>}
     </div>
   );
 }

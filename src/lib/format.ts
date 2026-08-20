@@ -25,8 +25,8 @@ export function timeLeft(deadlineSec: number): { label: string; expired: boolean
   return { label: `${m}M LEFT`, expired: false };
 }
 
-export function fmtDate(sec: number): string {
-  return new Date(sec * 1000).toLocaleDateString("en-US", {
+export function fmtDate(sec: number, locale = "en-US"): string {
+  return new Date(sec * 1000).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

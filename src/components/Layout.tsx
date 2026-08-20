@@ -1,8 +1,10 @@
 import { Link, NavLink, Outlet } from "react-router";
 import { APP_NAME, DEMO_MODE } from "@/config";
+import { LangToggle, useT } from "@/lib/i18n";
 import WalletButton from "./WalletButton";
 
 export default function Layout() {
+  const t = useT();
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 inset-x-0 z-40 border-b border-border bg-background/90 backdrop-blur">
@@ -22,7 +24,7 @@ export default function Layout() {
                 `font-mono text-xs uppercase tracking-wider ${isActive ? "text-white" : "text-muted-foreground hover:text-white"}`
               }
             >
-              Create
+              {t("Create")}
             </NavLink>
             <NavLink
               to="/explore"
@@ -30,20 +32,21 @@ export default function Layout() {
                 `font-mono text-xs uppercase tracking-wider ${isActive ? "text-white" : "text-muted-foreground hover:text-white"}`
               }
             >
-              Explore
+              {t("Explore")}
             </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               X Layer Testnet · 1952
             </span>
+            <LangToggle />
             <WalletButton />
           </div>
         </div>
         {DEMO_MODE && (
           <div className="bg-emerald-950/40 border-t border-emerald-900/50">
             <div className="max-w-6xl mx-auto px-4 py-1 font-mono text-[10px] uppercase tracking-wider text-emerald-400/90">
-              Demo mode — X Layer Testnet. Demo assets have no real value.
+              {t("Demo mode — X Layer Testnet. Demo assets have no real value.")}
             </div>
           </div>
         )}
@@ -53,8 +56,8 @@ export default function Layout() {
       </main>
       <footer className="border-t border-border">
         <div className="max-w-6xl mx-auto px-4 py-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span>{APP_NAME} — AI commitment layer</span>
-          <span>Promises are cheap. Fund them.</span>
+          <span>{APP_NAME} — {t("AI commitment layer")}</span>
+          <span>{t("Promises are cheap. Fund them.")}</span>
         </div>
       </footer>
     </div>

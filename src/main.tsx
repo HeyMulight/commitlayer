@@ -4,13 +4,16 @@ import { BrowserRouter } from "react-router";
 import "./index.css";
 import App from "./App.tsx";
 import { Web3Provider } from "./providers/web3.tsx";
+import { LanguageProvider } from "./lib/i18n.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Web3Provider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </Web3Provider>
+    <LanguageProvider>
+      <Web3Provider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </Web3Provider>
+    </LanguageProvider>
   </StrictMode>
 );

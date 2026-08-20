@@ -30,6 +30,7 @@ import {
 import { useTx, humanizeError } from "@/hooks/useTx";
 import { ActionButton, ExplorerTx, StatusBadge, TxProgress } from "@/components/bits";
 import WalletButton from "@/components/WalletButton";
+import { useT } from "@/lib/i18n";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -47,6 +48,7 @@ export default function Create() {
   const navigate = useNavigate();
   const { address, isConnected, chain } = useAccount();
   const publicClient = usePublicClient();
+  const t = useT();
 
   const [step, setStep] = useState<Step>(1);
 
@@ -296,7 +298,7 @@ export default function Create() {
                 active ? "bg-white text-black" : done ? "text-emerald-400" : "text-muted-foreground"
               }`}
             >
-              {i + 1}. {label}
+              {i + 1}. {t(label)}
             </div>
           );
         })}
@@ -304,10 +306,9 @@ export default function Create() {
 
       {step === 1 && (
         <section>
-          <h1 className="font-mono text-3xl sm:text-4xl font-bold tracking-tight">What did you promise?</h1>
+          <h1 className="font-mono text-3xl sm:text-4xl font-bold tracking-tight">{t("What did you promise?")}</h1>
           <p className="mt-3 text-zinc-400 text-sm max-w-xl">
-            Paste a public announcement. AI will turn verifiable promises into an onchain commitment —
-            nothing is deployed until you confirm.
+            {t("Paste a public announcement. AI will turn verifiable promises into an onchain commitment — nothing is deployed until you confirm.")}
           </p>
           <textarea
             value={announcement}
@@ -320,7 +321,7 @@ export default function Create() {
             <input
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
-              placeholder="Source URL (optional)"
+              placeholder={t("Source URL (optional)")}
               className="bg-card border border-border px-4 py-3 font-mono text-xs focus:outline-none focus:border-white/50 placeholder:text-zinc-600"
             />
             <input
@@ -332,40 +333,40 @@ export default function Create() {
           </div>
           <div className="mt-6 flex items-center gap-4">
             <ActionButton onClick={onCompile} disabled={compiling || !announcement.trim()}>
-              {compiling ? "Compiling…" : "Compile with AI"}
+              {compiling ? t("Compiling…") : t("Compile with AI")}
             </ActionButton>
             {DEMO_MODE && (
               <button
                 onClick={() => setAnnouncement(SAMPLE_ANNOUNCEMENT)}
                 className="font-mono text-xs text-muted-foreground underline decoration-zinc-700 underline-offset-4 hover:text-white"
               >
-                Fill sample announcement
+                {t("Fill sample announcement")}
               </button>
             )}
           </div>
-          {compileError && <div className="mt-4 font-mono text-xs text-red-400">{compileError}</div>}
+          {compileError && <div className="mt-4 font-mono text-xs text-red-400">{t(compileError)}</div>}
         </section>
       )}
 
       {step === 2 && draft && (
         <section>
-          <div className="flex items-center gap-3 mb-6">
-            <h1 className="font-mono text-2xl font-bold tracking-tight">AI Commitment Draft</h1>
+          <div className="flex items-center gap-3 mb-6 flex-wrap">
+            <h1 className="font-mono text-2xl font-bold tracking-tight">{t("AI Commitment Draft")}</h1>
             <StatusBadge status={draft.type} />
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              engine: {engine === "server-llm" ? "server LLM" : "deterministic (no server AI key)"}
+              {t(engine === "server-llm" ? "engine: server LLM" : "engine: deterministic (no server AI key)")}
             </span>
           </div>
 
           {draft.type === "UNSUPPORTED" ? (
             <div className="border border-border bg-card p-6">
-              <div className="font-mono text-sm text-zinc-300">{draft.explanation}</div>
+              <div className="font-mono text-sm text-zinc-300">{t(draft.explanation)}</div>
               <div className="mt-4 font-mono text-xs text-muted-foreground">
-                The compiler refuses vague statements. Edit the announcement and try again.
+                {t("The compiler refuses vague statements. Edit the announcement and try again.")}
               </div>
               <div className="mt-6">
                 <ActionButton variant="ghost" onClick={() => setStep(1)}>
-                  ← Back to announcement
+                  {t("← Back to announcement")}
                 </ActionButton>
               </div>
             </div>
@@ -373,36 +374,36 @@ export default function Create() {
             <div className="border border-border bg-card">
               <div className="grid sm:grid-cols-2 gap-x-8 px-6 py-4 border-b border-border">
                 <div className="py-3 border-b border-border/60 sm:border-b-0">
-                  <div className="label-caps mb-1">Onchain verifiable</div>
-                  <div className="font-mono text-sm">{draft.fullyVerifiableOnchain ? "✅ Yes" : "⚠ Partially"}</div>
+                  <div className="label-caps mb-1">{t("Onchain verifiable")}</div>
+                  <div className="font-mono text-sm">{draft.fullyVerifiableOnchain ? t("✅ Yes") : t("⚠ Partially")}</div>
                 </div>
                 <div className="py-3">
-                  <div className="label-caps mb-1">Confidence</div>
+                  <div className="label-caps mb-1">{t("Confidence")}</div>
                   <div className="tnum text-sm">{Math.round(draft.confidence * 100)}%</div>
                 </div>
               </div>
               <div className="px-6 py-4 border-b border-border">
-                <div className="label-caps mb-2">Compiler explanation</div>
-                <p className="text-sm text-zinc-400 leading-relaxed">{draft.explanation}</p>
+                <div className="label-caps mb-2">{t("Compiler explanation")}</div>
+                <p className="text-sm text-zinc-400 leading-relaxed">{t(draft.explanation)}</p>
               </div>
 
               {/* editable terms */}
               <div className="px-6 py-5 space-y-4">
-                <div className="label-caps">Confirm terms — any edit recomputes termsHash</div>
+                <div className="label-caps">{t("Confirm terms — any edit recomputes termsHash")}</div>
 
                 {draft.type === "BUYBACK" && (
                   <>
-                    <FieldRow label={`Spend amount (${draft.buyback?.spendAssetSymbol ?? "token"})`}>
+                    <FieldRow label={`${t("Spend amount")} (${draft.buyback?.spendAssetSymbol ?? "token"})`}>
                       <input value={amount} onChange={(e) => setAmount(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50" />
                     </FieldRow>
-                    <FieldRow label="Spend token contract">
+                    <FieldRow label={t("Spend token contract")}>
                       <TokenPicker value={spendToken} onChange={setSpendToken} prefer={DEPLOYMENTS.MockUSDT} />
                     </FieldRow>
-                    <FieldRow label={`Target token (${draft.buyback?.targetAssetSymbol ?? "?"})`}>
+                    <FieldRow label={`${t("Target token")} (${draft.buyback?.targetAssetSymbol ?? "?"})`}>
                       <TokenPicker value={targetToken} onChange={setTargetToken} prefer={DEPLOYMENTS.MockABC} />
                     </FieldRow>
-                    <FieldRow label="Deadline">
+                    <FieldRow label={t("Deadline")}>
                       <input type="datetime-local" value={deadlineLocal} onChange={(e) => setDeadlineLocal(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50 text-zinc-300" />
                     </FieldRow>
@@ -410,18 +411,18 @@ export default function Create() {
                 )}
                 {draft.type === "TOKEN_LOCK" && (
                   <>
-                    <FieldRow label={`Amount (${draft.tokenLock?.assetSymbol ?? "token"})`}>
+                    <FieldRow label={`${t("Amount")} (${draft.tokenLock?.assetSymbol ?? "token"})`}>
                       <input value={amount} onChange={(e) => setAmount(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50" />
                     </FieldRow>
-                    <FieldRow label="Token contract">
+                    <FieldRow label={t("Token contract")}>
                       <TokenPicker value={lockToken} onChange={setLockToken} prefer={DEPLOYMENTS.MockABC} />
                     </FieldRow>
-                    <FieldRow label="Unlock at">
+                    <FieldRow label={t("Unlock at")}>
                       <input type="datetime-local" value={deadlineLocal} onChange={(e) => setDeadlineLocal(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50 text-zinc-300" />
                     </FieldRow>
-                    <FieldRow label="Beneficiary (default: you)">
+                    <FieldRow label={t("Beneficiary (default: you)")}>
                       <input value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} placeholder={address ?? "0x…"}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50 placeholder:text-zinc-600" />
                     </FieldRow>
@@ -429,14 +430,14 @@ export default function Create() {
                 )}
                 {draft.type === "AIRDROP_RESERVE" && (
                   <>
-                    <FieldRow label={`Reserve amount (${draft.airdrop?.assetSymbol ?? "token"})`}>
+                    <FieldRow label={`${t("Reserve amount")} (${draft.airdrop?.assetSymbol ?? "token"})`}>
                       <input value={amount} onChange={(e) => setAmount(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50" />
                     </FieldRow>
-                    <FieldRow label="Token contract">
+                    <FieldRow label={t("Token contract")}>
                       <TokenPicker value={airdropToken} onChange={setAirdropToken} prefer={DEPLOYMENTS.MockABC} />
                     </FieldRow>
-                    <FieldRow label="Distribution deadline (optional)">
+                    <FieldRow label={t("Distribution deadline (optional)")}>
                       <input type="datetime-local" value={deadlineLocal} onChange={(e) => setDeadlineLocal(e.target.value)}
                         className="w-full bg-background border border-border px-3 py-2 tnum text-sm focus:outline-none focus:border-white/50 text-zinc-300" />
                     </FieldRow>
@@ -445,10 +446,10 @@ export default function Create() {
 
                 {draft.clarificationQuestions.length > 0 && (
                   <div className="border border-amber-900/60 bg-amber-950/20 px-4 py-3">
-                    <div className="label-caps text-amber-400/90 mb-1">Missing information — the compiler did not invent these</div>
+                    <div className="label-caps text-amber-400/90 mb-1">{t("Missing information — the compiler did not invent these")}</div>
                     <ul className="font-mono text-xs text-amber-200/80 space-y-1">
                       {draft.clarificationQuestions.map((q) => (
-                        <li key={q}>· {q}</li>
+                        <li key={q}>· {t(q)}</li>
                       ))}
                     </ul>
                   </div>
@@ -456,16 +457,16 @@ export default function Create() {
 
                 <div className="font-mono text-[10px] text-muted-foreground break-all space-y-1 pt-2">
                   <div>sourceHash: {sourceHash}</div>
-                  <div>termsHash: {termsHash ?? "— (complete required fields)"}</div>
+                  <div>termsHash: {termsHash ?? t("— (complete required fields)")}</div>
                 </div>
               </div>
 
               <div className="px-6 py-5 border-t border-border flex items-center gap-4">
                 <ActionButton onClick={() => setStep(3)} disabled={!terms}>
-                  Looks right — continue
+                  {t("Looks right — continue")}
                 </ActionButton>
                 <ActionButton variant="ghost" onClick={() => setStep(1)}>
-                  ← Edit announcement
+                  {t("← Edit announcement")}
                 </ActionButton>
               </div>
             </div>
@@ -475,49 +476,48 @@ export default function Create() {
 
       {step === 3 && draft && terms && (
         <section>
-          <h1 className="font-mono text-2xl font-bold tracking-tight mb-6">Fund the commitment</h1>
+          <h1 className="font-mono text-2xl font-bold tracking-tight mb-6">{t("Fund the commitment")}</h1>
 
           {!REGISTRY_DEPLOYED && (
             <div className="border border-amber-900/60 bg-amber-950/20 px-4 py-3 mb-6 font-mono text-xs text-amber-200/80">
-              Contracts are not deployed yet (deployments/xlayer-testnet.json is empty). Run
-              foundry/scripts-node/deploy.mjs with a funded testnet key, then reload.
+              {t("Contracts are not deployed yet (deployments/xlayer-testnet.json is empty). Run foundry/scripts-node/deploy.mjs with a funded testnet key, then reload.")}
             </div>
           )}
 
           <div className="border border-border bg-card px-6 py-5 mb-6">
-            <div className="label-caps mb-3">You are about to commit</div>
+            <div className="label-caps mb-3">{t("You are about to commit")}</div>
             <div className="tnum text-3xl font-bold">
               {amount} {draft.type === "BUYBACK" ? draft.buyback?.spendAssetSymbol : draft.type === "TOKEN_LOCK" ? draft.tokenLock?.assetSymbol : draft.airdrop?.assetSymbol}
             </div>
             <div className="mt-4 font-mono text-xs text-zinc-400 space-y-1.5 break-all">
-              <div>TYPE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{draft.type}</div>
-              <div>NETWORK&nbsp;&nbsp;X Layer Testnet (1952)</div>
-              <div>REGISTRY&nbsp;{DEPLOYMENTS.CommitmentRegistry}</div>
-              {terms.type === "BUYBACK" && <div>ROUTER&nbsp;&nbsp;&nbsp;{DEPLOYMENTS.MockSwapAdapter} (Demo Swap — X Layer Testnet, NOT OKX DEX)</div>}
-              <div>TERMS&nbsp;&nbsp;&nbsp;&nbsp;{termsHash}</div>
+              <div>{t("TYPE")}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t(draft.type)}</div>
+              <div>{t("NETWORK")}&nbsp;&nbsp;X Layer Testnet (1952)</div>
+              <div>{t("REGISTRY")}&nbsp;{DEPLOYMENTS.CommitmentRegistry}</div>
+              {terms.type === "BUYBACK" && <div>{t("ROUTER")}&nbsp;&nbsp;&nbsp;{DEPLOYMENTS.MockSwapAdapter} ({t("Demo Swap — X Layer Testnet, NOT OKX DEX")})</div>}
+              <div>{t("TERMS")}&nbsp;&nbsp;&nbsp;&nbsp;{termsHash}</div>
             </div>
           </div>
 
           {!isConnected ? (
             <div className="border border-border p-6 text-center">
-              <div className="label-caps mb-4">Connect your wallet to continue</div>
+              <div className="label-caps mb-4">{t("Connect your wallet to continue")}</div>
               <WalletButton />
             </div>
           ) : wrongChain ? (
             <div className="border border-border p-6 text-center">
-              <div className="label-caps mb-4">Wrong network</div>
+              <div className="label-caps mb-4">{t("Wrong network")}</div>
               <WalletButton />
             </div>
           ) : (
             <div className="space-y-4">
               <StepRow
                 n={1}
-                title="Create commitment"
-                desc="Deploys the vault via CommitmentRegistry. Records sourceHash + termsHash onchain."
+                title={t("Create commitment")}
+                desc={t("Deploys the vault via CommitmentRegistry. Records sourceHash + termsHash onchain.")}
                 done={!!commitmentAddr}
                 action={
                   <ActionButton onClick={onCreate} disabled={!REGISTRY_DEPLOYED || !!commitmentAddr || createTx.state === "confirming" || createTx.state === "awaiting-wallet"}>
-                    {commitmentAddr ? "Created ✓" : "Create Commitment"}
+                    {commitmentAddr ? t("Created ✓") : t("Create Commitment")}
                   </ActionButton>
                 }
                 tx={<TxProgress state={createTx.state} error={createTx.error} />}
@@ -525,12 +525,12 @@ export default function Create() {
               />
               <StepRow
                 n={2}
-                title="Approve token"
-                desc={`Exact-amount approval: ${amount} tokens to the commitment vault.`}
+                title={t("Approve token")}
+                desc={t("Exact-amount approval: {amount} tokens to the commitment vault.", { amount })}
                 done={approveTx.state === "success"}
                 action={
                   <ActionButton onClick={onApprove} disabled={!commitmentAddr || approveTx.state === "success" || approveTx.state === "confirming" || approveTx.state === "awaiting-wallet"}>
-                    {approveTx.state === "success" ? "Approved ✓" : "Approve"}
+                    {approveTx.state === "success" ? t("Approved ✓") : t("Approve")}
                   </ActionButton>
                 }
                 tx={<TxProgress state={approveTx.state} error={approveTx.error} />}
@@ -538,12 +538,12 @@ export default function Create() {
               />
               <StepRow
                 n={3}
-                title="Fund"
-                desc="Transfers the committed amount into the vault. After this, the promise is funded onchain."
+                title={t("Fund")}
+                desc={t("Transfers the committed amount into the vault. After this, the promise is funded onchain.")}
                 done={fundTx.state === "success"}
                 action={
                   <ActionButton onClick={onFund} disabled={approveTx.state !== "success" || fundTx.state === "success" || fundTx.state === "confirming" || fundTx.state === "awaiting-wallet"}>
-                    {fundTx.state === "success" ? "Funded ✓" : "Fund Commitment"}
+                    {fundTx.state === "success" ? t("Funded ✓") : t("Fund Commitment")}
                   </ActionButton>
                 }
                 tx={<TxProgress state={fundTx.state} error={fundTx.error} />}
@@ -556,14 +556,16 @@ export default function Create() {
 
       {step === 4 && commitmentAddr && (
         <section className="text-center py-10">
-          <div className="label-caps mb-4">Commitment {draft?.type}</div>
+          <div className="label-caps mb-4">
+            <StatusBadge status={draft?.type ?? ""} />
+          </div>
           <h1 className="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-emerald-400">
-            COMMITMENT FUNDED
+            {t("COMMITMENT FUNDED")}
           </h1>
           <div className="mt-10 max-w-lg mx-auto border border-border bg-card px-6 py-5 text-left space-y-3 font-mono text-xs break-all">
-            <div><span className="text-muted-foreground">CONTRACT&nbsp;&nbsp;</span>{commitmentAddr}</div>
-            {createTxHash && <div><span className="text-muted-foreground">CREATE TX&nbsp;</span>{createTxHash}</div>}
-            {fundTxHash && <div><span className="text-muted-foreground">FUND TX&nbsp;&nbsp;&nbsp;</span>{fundTxHash}</div>}
+            <div><span className="text-muted-foreground">{t("CONTRACT")}&nbsp;&nbsp;</span>{commitmentAddr}</div>
+            {createTxHash && <div><span className="text-muted-foreground">{t("CREATE TX")}&nbsp;</span>{createTxHash}</div>}
+            {fundTxHash && <div><span className="text-muted-foreground">{t("FUND TX")}&nbsp;&nbsp;&nbsp;</span>{fundTxHash}</div>}
             <div className="pt-2 flex flex-col gap-2">
               {fundTxHash && <ExplorerTx hash={fundTxHash} />}
               {createTxHash && <ExplorerTx hash={createTxHash} label="View creation on X Layer Explorer" />}
@@ -571,7 +573,7 @@ export default function Create() {
           </div>
           <div className="mt-8">
             <ActionButton onClick={() => navigate(`/commitment/${commitmentAddr}`)}>
-              View Commitment
+              {t("View Commitment")}
             </ActionButton>
           </div>
         </section>
@@ -590,6 +592,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
 }
 
 function TokenPicker({ value, onChange, prefer }: { value: string; onChange: (v: string) => void; prefer: string }) {
+  const t = useT();
   const demoOptions = DEMO_TOKENS_DEPLOYED
     ? [
         { label: "Demo MockUSDT", value: DEPLOYMENTS.MockUSDT },
@@ -616,10 +619,10 @@ function TokenPicker({ value, onChange, prefer }: { value: string; onChange: (v:
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={prefer !== ZERO_ADDRESS ? prefer : "0x… token contract address"}
+        placeholder={prefer !== ZERO_ADDRESS ? prefer : t("0x… token contract address")}
         className="w-full bg-background border border-border px-3 py-2 tnum text-xs focus:outline-none focus:border-white/50 placeholder:text-zinc-600"
       />
-      {value && !isAddress(value) && <div className="font-mono text-[10px] text-red-400">invalid address</div>}
+      {value && !isAddress(value) && <div className="font-mono text-[10px] text-red-400">{t("invalid address")}</div>}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 import { StatusBadge, ProgressBar } from "@/components/bits";
 import { fmtCompact, timeLeft, shortAddr } from "@/lib/format";
 import { REGISTRY_DEPLOYED, DEMO_MODE } from "@/config";
+import { useT, useLang, tTimeLeft } from "@/lib/i18n";
 
 const TABS = ["All", "Buybacks", "Token Locks", "Airdrops"] as const;
 const TAB_MAP: Record<(typeof TABS)[number], string | null> = {
@@ -25,6 +26,7 @@ const TAB_MAP: Record<(typeof TABS)[number], string | null> = {
 export default function Explore() {
   const publicClient = usePublicClient();
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
+  const t = useT();
 
   const { data: entries, isLoading } = useQuery({
     queryKey: ["commitments"],
@@ -38,48 +40,48 @@ export default function Explore() {
   return (
     <div>
       <div className="mt-6 mb-8">
-        <h1 className="font-mono text-3xl font-bold tracking-tight">Explore Commitments</h1>
+        <h1 className="font-mono text-3xl font-bold tracking-tight">{t("Explore Commitments")}</h1>
         <p className="mt-2 text-zinc-500 text-sm">
-          Every commitment below is read from CommitmentRegistry events and live contract state on X Layer Testnet.
+          {t("Every commitment below is read from CommitmentRegistry events and live contract state on X Layer Testnet.")}
         </p>
       </div>
 
       {!REGISTRY_DEPLOYED && (
         <div className="border border-amber-900/60 bg-amber-950/20 px-5 py-4 font-mono text-xs text-amber-200/80 mb-8">
-          No registry deployed yet. Deploy with foundry/scripts-node/deploy.mjs (or the forge scripts), then this page
-          fills itself from chain events. {DEMO_MODE && "Demo mode is on — the deploy script also seeds demo tokens."}
+          {t("No registry deployed yet. Deploy with foundry/scripts-node/deploy.mjs (or the forge scripts), then this page fills itself from chain events.")}{" "}
+          {DEMO_MODE && t("Demo mode is on — the deploy script also seeds demo tokens.")}
         </div>
       )}
 
       <div className="grid grid-cols-3 gap-px bg-border border border-border mb-8">
-        <Stat label="Total Funded" value={String((entries ?? []).length)} />
-        <Stat label="Active" value={String((entries ?? []).length)} />
-        <Stat label="Completed" value="—" muted />
+        <Stat label={t("Total Funded")} value={String((entries ?? []).length)} />
+        <Stat label={t("Active")} value={String((entries ?? []).length)} />
+        <Stat label={t("Completed")} value="—" muted />
       </div>
 
       <div className="flex gap-0 border border-border mb-6 w-fit">
-        {TABS.map((t) => (
+        {TABS.map((tabKey) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
             className={`font-mono text-[11px] uppercase tracking-[0.15em] px-4 py-2 border-r border-border last:border-r-0 ${
-              tab === t ? "bg-white text-black" : "text-muted-foreground hover:text-white"
+              tab === tabKey ? "bg-white text-black" : "text-muted-foreground hover:text-white"
             }`}
           >
-            {t}
+            {t(tabKey)}
           </button>
         ))}
       </div>
 
       {isLoading && REGISTRY_DEPLOYED && (
-        <div className="py-16 text-center font-mono text-xs text-muted-foreground animate-pulse">Reading chain events…</div>
+        <div className="py-16 text-center font-mono text-xs text-muted-foreground animate-pulse">{t("Reading chain events…")}</div>
       )}
 
       {!isLoading && filtered.length === 0 && (
         <div className="py-16 text-center border border-dashed border-border">
-          <div className="font-mono text-sm text-zinc-400">No commitments yet.</div>
+          <div className="font-mono text-sm text-zinc-400">{t("No commitments yet.")}</div>
           <Link to="/create" className="font-mono text-xs uppercase tracking-wider text-emerald-400 underline underline-offset-4 mt-2 inline-block">
-            Create the first one →
+            {t("Create the first one →")}
           </Link>
         </div>
       )}
@@ -104,6 +106,7 @@ function Stat({ label, value, muted }: { label: string; value: string; muted?: b
 
 function CommitmentRow({ entry }: { entry: RegistryEntry }) {
   const publicClient = usePublicClient();
+  const t = useT();
   const { data: state } = useQuery({
     queryKey: ["commitment", entry.commitment, entry.type],
     queryFn: () => fetchCommitmentState(publicClient!, entry.type, entry.commitment),
@@ -122,7 +125,7 @@ function CommitmentRow({ entry }: { entry: RegistryEntry }) {
           <span className="font-mono text-xs text-muted-foreground">#{entry.id.toString()}</span>
           <span className="font-mono text-xs text-zinc-400">{shortAddr(entry.commitment)}</span>
         </div>
-        {state ? <StateSummary state={state} /> : <span className="font-mono text-[10px] text-muted-foreground animate-pulse">reading…</span>}
+        {state ? <StateSummary state={state} /> : <span className="font-mono text-[10px] text-muted-foreground animate-pulse">{t("reading…")}</span>}
       </div>
     </Link>
   );
@@ -130,6 +133,8 @@ function CommitmentRow({ entry }: { entry: RegistryEntry }) {
 
 function StateSummary({ state }: { state: AnyState }) {
   const publicClient = usePublicClient();
+  const t = useT();
+  const { lang } = useLang();
   const tokenAddr = state.kind === "BUYBACK" ? state.spendToken : state.kind === "TOKEN_LOCK" ? state.token : state.token;
   const { data: meta } = useQuery({
     queryKey: ["tokenMeta", tokenAddr],
@@ -149,10 +154,10 @@ function StateSummary({ state }: { state: AnyState }) {
       <div className="flex items-center gap-6 font-mono text-xs">
         <span className="tnum text-base font-bold">${fmtCompact(min)}</span>
         <span className={funded >= min ? "text-emerald-400" : "text-zinc-400"}>
-          {funded >= min ? "100% FUNDED" : "PARTIALLY FUNDED"}
+          {funded >= min ? t("100% FUNDED") : t("PARTIALLY FUNDED")}
         </span>
-        <span className="tnum text-zinc-300">{pct}% EXECUTED</span>
-        <span className={`tnum ${tl.expired ? "text-red-400" : "text-muted-foreground"}`}>{tl.label}</span>
+        <span className="tnum text-zinc-300">{t("{pct}% EXECUTED", { pct })}</span>
+        <span className={`tnum ${tl.expired ? "text-red-400" : "text-muted-foreground"}`}>{tTimeLeft(tl.label, lang)}</span>
         <div className="w-24 hidden sm:block"><ProgressBar pct={pct} /></div>
       </div>
     );
@@ -164,9 +169,9 @@ function StateSummary({ state }: { state: AnyState }) {
       <div className="flex items-center gap-6 font-mono text-xs">
         <span className="tnum text-base font-bold">{fmtCompact(amt)} {sym}</span>
         <span className={state.fundedAmount >= state.amount ? "text-emerald-400" : "text-zinc-400"}>
-          {state.withdrawn ? "WITHDRAWN" : state.fundedAmount >= state.amount ? "LOCKED" : "FUNDING"}
+          {state.withdrawn ? t("WITHDRAWN") : state.fundedAmount >= state.amount ? t("LOCKED") : t("FUNDING")}
         </span>
-        <span className={`tnum ${tl.expired ? "text-emerald-400" : "text-muted-foreground"}`}>{state.withdrawn ? "—" : tl.label}</span>
+        <span className={`tnum ${tl.expired ? "text-emerald-400" : "text-muted-foreground"}`}>{state.withdrawn ? "—" : tTimeLeft(tl.label, lang)}</span>
       </div>
     );
   }
@@ -175,7 +180,7 @@ function StateSummary({ state }: { state: AnyState }) {
   return (
     <div className="flex items-center gap-6 font-mono text-xs">
       <span className="tnum text-base font-bold">{fmtCompact(amt)} {sym}</span>
-      <span className={res >= amt ? "text-emerald-400" : "text-zinc-400"}>{res >= amt ? "RESERVED ✅" : "FUNDING"}</span>
+      <span className={res >= amt ? "text-emerald-400" : "text-zinc-400"}>{res >= amt ? t("RESERVED ✅") : t("FUNDING")}</span>
     </div>
   );
 }

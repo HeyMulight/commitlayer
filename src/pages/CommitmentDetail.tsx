@@ -19,12 +19,14 @@ import { StatusBadge, ProgressBar, Row, ExplorerAddr, ExplorerTx, TxProgress, Ac
 import { fmtFull, timeLeft, fmtDate, shortAddr } from "@/lib/format";
 import { REGISTRY_DEPLOYED } from "@/config";
 import { txUrl } from "@/lib/chains/xlayer";
+import { useT, useLang, tTimeLeft } from "@/lib/i18n";
 
 export default function CommitmentDetail() {
   const { address } = useParams<{ address: string }>();
   const addr = (address ?? "") as `0x${string}`;
   const publicClient = usePublicClient();
   const queryClient = useQueryClient();
+  const t = useT();
 
   const { data: entries } = useQuery({
     queryKey: ["commitments"],
@@ -57,56 +59,64 @@ export default function CommitmentDetail() {
   };
 
   if (!isAddress(addr)) {
-    return <Notice>Invalid commitment address.</Notice>;
+    return <Notice>{t("Invalid commitment address.")}</Notice>;
   }
   if (entries && !entry && !meta) {
     return (
       <Notice>
-        Commitment not found in the registry on X Layer Testnet.{" "}
-        <Link to="/explore" className="underline underline-offset-4">Browse all commitments</Link>
+        {t("Commitment not found in the registry on X Layer Testnet.")}{" "}
+        <Link to="/explore" className="underline underline-offset-4">{t("Browse all commitments")}</Link>
       </Notice>
     );
   }
 
   return (
     <div className="max-w-3xl mx-auto">
-      {state?.kind === "BUYBACK" && <BuybackView state={state} entryTx={entry?.txHash} entryBlock={entry?.blockNumber} meta={meta} refresh={refresh} />}
-      {state?.kind === "TOKEN_LOCK" && <LockView state={state} entryTx={entry?.txHash} entryBlock={entry?.blockNumber} meta={meta} refresh={refresh} />}
-      {state?.kind === "AIRDROP_RESERVE" && <AirdropView state={state} entryTx={entry?.txHash} entryBlock={entry?.blockNumber} meta={meta} refresh={refresh} />}
-      {!state && <div className="py-20 text-center font-mono text-xs text-muted-foreground animate-pulse">Loading onchain state…</div>}
+      {state?.kind === "BUYBACK" && <BuybackView state={state} meta={meta} refresh={refresh} />}
+      {state?.kind === "TOKEN_LOCK" && <LockView state={state} meta={meta} refresh={refresh} />}
+      {state?.kind === "AIRDROP_RESERVE" && <AirdropView state={state} meta={meta} refresh={refresh} />}
+      {!state && <div className="py-20 text-center font-mono text-xs text-muted-foreground animate-pulse">{t("Loading onchain state…")}</div>}
 
       {state && (
         <>
           {meta && (
-            <Section title="Original Promise">
+            <Section title={t("Original Promise")}>
               <p className="text-sm text-zinc-300 leading-relaxed">“{meta.announcement}”</p>
               {meta.sourceUrl && (
                 <a href={meta.sourceUrl} target="_blank" rel="noreferrer" className="font-mono text-xs text-zinc-400 underline decoration-zinc-700 underline-offset-4 hover:text-white mt-2 inline-block">
                   {meta.sourceUrl} ↗
                 </a>
               )}
-              <div className="label-caps mt-4">Compiled by: {meta.engine === "server-llm" ? "server LLM" : "deterministic compiler"}</div>
+              <div className="label-caps mt-4">
+                {t(meta.engine === "server-llm" ? "Compiled by: server LLM" : "Compiled by: deterministic compiler")}
+              </div>
             </Section>
           )}
-          <Section title="Onchain Proof">
-            <Row k="Commitment contract"><ExplorerAddr addr={addr} label={shortAddr(addr)} /></Row>
-            <Row k="Creator"><ExplorerAddr addr={state.creator} label={shortAddr(state.creator)} /></Row>
-            <Row k="Source hash"><span className="break-all">{state.sourceHash}</span></Row>
-            <Row k="Terms hash"><span className="break-all">{state.termsHash}</span></Row>
-            {entry?.blockNumber !== undefined && <Row k="Created block">{entry.blockNumber.toString()}</Row>}
-            {entry?.txHash && <Row k="Created tx"><ExplorerTx hash={entry.txHash} label={shortAddr(entry.txHash)} /></Row>}
+          <Section title={t("Onchain Proof")}>
+            <Row k={t("Commitment contract")}><ExplorerAddr addr={addr} label={shortAddr(addr)} /></Row>
+            <Row k={t("Creator")}><ExplorerAddr addr={state.creator} label={shortAddr(state.creator)} /></Row>
+            <Row k={t("Source hash")}><span className="break-all">{state.sourceHash}</span></Row>
+            <Row k={t("Terms hash")}><span className="break-all">{state.termsHash}</span></Row>
+            {entry?.blockNumber !== undefined && <Row k={t("Created block")}>{entry.blockNumber.toString()}</Row>}
+            {entry?.txHash && <Row k={t("Created tx")}><ExplorerTx hash={entry.txHash} label={shortAddr(entry.txHash)} /></Row>}
           </Section>
-          <Section title="Timeline">
+          <Section title={t("Timeline")}>
             <ol className="font-mono text-xs">
               {meta && (
-                <TimelineRow label="Announcement compiled + terms confirmed" detail={new Date(meta.compiledAt).toLocaleString()} />
+                <TimelineRow label={t("Announcement compiled + terms confirmed")} detail={new Date(meta.compiledAt).toLocaleString()} />
               )}
-              {entry?.txHash && <TimelineRow label="Commitment created" detail={`block ${entry.blockNumber?.toString()}`} href={txUrl(entry.txHash)} />}
-              {(timeline ?? []).map((t) => (
-                <TimelineRow key={t.txHash + t.label} label={t.label} detail={t.detail} href={txUrl(t.txHash)} />
+              {entry?.txHash && (
+                <TimelineRow
+                  label={t("Commitment created")}
+                  detail={`${t("block")} ${entry.blockNumber?.toString()}`}
+                  href={txUrl(entry.txHash)}
+                />
+              )}
+              {(timeline ?? []).map((ev) => (
+                <TimelineRow key={ev.txHash + ev.label} label={t(ev.label)} detail={tDetail(ev.detail, t)} href={txUrl(ev.txHash)} />
               ))}
               {!timeline?.length && !entry?.txHash && !meta && (
-                <li className="py-3 text-muted-foreground">No events yet.</li>
+                <li className="py-3 text-muted-foreground">{t("No events yet.")}</li>
               )}
             </ol>
           </Section>
@@ -114,6 +124,12 @@ export default function CommitmentDetail() {
       )}
     </div>
   );
+}
+
+/** Translate known static detail strings and dynamic suffixes ("… spend token", "… spent"). */
+function tDetail(detail: string | undefined, t: (s: string) => string): string | undefined {
+  if (!detail) return detail;
+  return t(detail).replace("spend token", t("spend token")).replace(/\bspent\b/, t("spent"));
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
@@ -146,13 +162,16 @@ function TimelineRow({ label, detail, href }: { label: string; detail?: string; 
 }
 
 // ── BUYBACK ────────────────────────────────────────────────────────────────
-function BuybackView({ state, meta, refresh }: { state: BuybackState; entryTx?: string; entryBlock?: bigint; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
+function BuybackView({ state, refresh }: { state: BuybackState; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
   const publicClient = usePublicClient();
   const { address, isConnected } = useAccount();
   const execTx = useTx();
   const fundTx = useTx();
   const [execAmount, setExecAmount] = useState("");
   const [fundAmount, setFundAmount] = useState("");
+  const t = useT();
+  const { lang } = useLang();
+  const locale = lang === "zh" ? "zh-CN" : "en-US";
 
   const { data: spendMeta } = useQuery({
     queryKey: ["tokenMeta", state.spendToken],
@@ -207,85 +226,87 @@ function BuybackView({ state, meta, refresh }: { state: BuybackState; entryTx?: 
     <>
       <div className="mt-6 flex items-center gap-3 flex-wrap">
         <StatusBadge status="BUYBACK" />
-        <ExplorerAddr addr={state.creator} label={`creator ${shortAddr(state.creator)}`} />
+        <ExplorerAddr addr={state.creator} label={`${t("creator")} ${shortAddr(state.creator)}`} />
         <StatusBadge status={state.status} />
       </div>
       <div className="mt-8">
         <div className="tnum text-6xl font-bold">${fmtFull(funded)}</div>
         <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground mt-2">
-          {spendMeta?.symbol ?? "…"} funded on X Layer
+          {spendMeta?.symbol ?? "…"} · {t("funded on X Layer")}
         </div>
       </div>
 
       <div className="mt-10 border border-border bg-card px-5 py-5">
         <div className="flex justify-between font-mono text-xs text-zinc-400 mb-2 flex-wrap gap-2">
-          <span>BUYBACK PROGRESS</span>
+          <span>{t("BUYBACK PROGRESS")}</span>
           <span className="tnum">
             ${fmtFull(spent)} / ${fmtFull(min)} · {pct.toFixed(1)}%
           </span>
         </div>
         <ProgressBar pct={pct} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 font-mono text-xs">
-          <div><div className="label-caps mb-1">Executed</div><div className="tnum">${fmtFull(spent)}</div></div>
-          <div><div className="label-caps mb-1">Remaining</div><div className="tnum">${fmtFull(remaining)}</div></div>
-          <div><div className="label-caps mb-1">Bought (locked)</div><div className="tnum">{fmtFull(received)} {targetMeta?.symbol ?? ""}</div></div>
+          <div><div className="label-caps mb-1">{t("Executed")}</div><div className="tnum">${fmtFull(spent)}</div></div>
+          <div><div className="label-caps mb-1">{t("Remaining")}</div><div className="tnum">${fmtFull(remaining)}</div></div>
+          <div><div className="label-caps mb-1">{t("Bought (locked)")}</div><div className="tnum">{fmtFull(received)} {targetMeta?.symbol ?? ""}</div></div>
           <div>
-            <div className="label-caps mb-1">Deadline</div>
-            <div className={`tnum ${dl.expired ? "text-red-400" : ""}`}>{fmtDate(Number(state.deadline))} · {dl.label}</div>
+            <div className="label-caps mb-1">{t("Deadline")}</div>
+            <div className={`tnum ${dl.expired ? "text-red-400" : ""}`}>{fmtDate(Number(state.deadline), locale)} · {tTimeLeft(dl.label, lang)}</div>
           </div>
         </div>
         <div className="mt-5 pt-4 border-t border-border/60 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          Router: <ExplorerAddr addr={state.swapAdapter} label={`${shortAddr(state.swapAdapter)}`} /> · Demo Swap — X Layer Testnet (not OKX DEX)
+          Router: <ExplorerAddr addr={state.swapAdapter} label={`${shortAddr(state.swapAdapter)}`} /> · {t("Demo Swap — X Layer Testnet (not OKX DEX)")}
         </div>
       </div>
 
       {executable && (
-        <Section title="Execute demo buyback (creator)">
+        <Section title={t("Execute demo buyback (creator)")}>
           <div className="flex gap-3 flex-wrap items-center">
             <input
               value={execAmount}
               onChange={(e) => setExecAmount(e.target.value)}
-              placeholder={`Amount in ${spendMeta?.symbol ?? "spend token"}`}
+              placeholder={t("Amount in {symbol}", { symbol: spendMeta?.symbol ?? "token" })}
               className="bg-background border border-border px-3 py-2 tnum text-sm w-56 focus:outline-none focus:border-white/50 placeholder:text-zinc-600"
             />
             <ActionButton onClick={onExecute} disabled={execTx.state === "confirming" || execTx.state === "awaiting-wallet" || !execAmount}>
-              Execute Buyback
+              {t("Execute Buyback")}
             </ActionButton>
           </div>
           <TxProgress state={execTx.state} error={execTx.error} />
           {execTx.hash && <div className="mt-2"><ExplorerTx hash={execTx.hash} /></div>}
           <div className="mt-3 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
-            Demo swap via MockSwapAdapter on X Layer Testnet. Progress updates from real onchain balance changes.
+            {t("Demo swap via MockSwapAdapter on X Layer Testnet. Progress updates from real onchain balance changes.")}
           </div>
         </Section>
       )}
       {isCreator && state.status !== "EXPIRED" && (
-        <Section title="Fund more (creator)">
+        <Section title={t("Fund more (creator)")}>
           <div className="flex gap-3 flex-wrap items-center">
             <input
               value={fundAmount}
               onChange={(e) => setFundAmount(e.target.value)}
-              placeholder={`Amount in ${spendMeta?.symbol ?? "spend token"}`}
+              placeholder={t("Amount in {symbol}", { symbol: spendMeta?.symbol ?? "token" })}
               className="bg-background border border-border px-3 py-2 tnum text-sm w-56 focus:outline-none focus:border-white/50 placeholder:text-zinc-600"
             />
             <ActionButton onClick={onFundMore} disabled={fundTx.state === "confirming" || fundTx.state === "awaiting-wallet" || !fundAmount} variant="ghost">
-              Fund
+              {t("Fund")}
             </ActionButton>
           </div>
           <TxProgress state={fundTx.state} error={fundTx.error} />
           {fundTx.hash && <div className="mt-2"><ExplorerTx hash={fundTx.hash} /></div>}
         </Section>
       )}
-      {meta && null}
     </>
   );
 }
 
 // ── TOKEN LOCK ─────────────────────────────────────────────────────────────
-function LockView({ state, refresh }: { state: LockState; entryTx?: string; entryBlock?: bigint; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
+function LockView({ state, refresh }: { state: LockState; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
   const publicClient = usePublicClient();
   const { address, isConnected } = useAccount();
   const withdrawTx = useTx();
+  const t = useT();
+  const { lang } = useLang();
+  const locale = lang === "zh" ? "zh-CN" : "en-US";
   const { data: meta } = useQuery({
     queryKey: ["tokenMeta", state.token],
     queryFn: () => fetchTokenMeta(publicClient!, state.token),
@@ -312,35 +333,35 @@ function LockView({ state, refresh }: { state: LockState; entryTx?: string; entr
     <>
       <div className="mt-6 flex items-center gap-3 flex-wrap">
         <StatusBadge status="TOKEN_LOCK" />
-        <ExplorerAddr addr={state.creator} label={`creator ${shortAddr(state.creator)}`} />
+        <ExplorerAddr addr={state.creator} label={`${t("creator")} ${shortAddr(state.creator)}`} />
         <StatusBadge status={state.withdrawn ? "WITHDRAWN" : state.fundedAmount >= state.amount ? "LOCKED" : "FUNDING"} />
       </div>
       <div className="mt-8">
         <div className="tnum text-6xl font-bold">{fmtFull(locked)}</div>
         <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground mt-2">
-          {meta?.symbol ?? "…"} locked · target {fmtFull(target)}
+          {meta?.symbol ?? "…"} · {t("locked · target {target}", { target: fmtFull(target) })}
         </div>
       </div>
       <div className="mt-10 border border-border bg-card px-5 py-5 font-mono text-xs grid grid-cols-2 gap-4">
         <div>
-          <div className="label-caps mb-1">Unlock at</div>
-          <div className="tnum">{fmtDate(Number(state.unlockAt))}</div>
+          <div className="label-caps mb-1">{t("Unlock at")}</div>
+          <div className="tnum">{fmtDate(Number(state.unlockAt), locale)}</div>
         </div>
         <div>
-          <div className="label-caps mb-1">Countdown</div>
-          <div className={`tnum ${tl.expired ? "text-emerald-400" : ""}`}>{state.withdrawn ? "WITHDRAWN" : tl.label}</div>
+          <div className="label-caps mb-1">{t("Countdown")}</div>
+          <div className={`tnum ${tl.expired ? "text-emerald-400" : ""}`}>{state.withdrawn ? t("WITHDRAWN") : tTimeLeft(tl.label, lang)}</div>
         </div>
         <div className="col-span-2">
-          <div className="label-caps mb-1">Beneficiary</div>
+          <div className="label-caps mb-1">{t("Beneficiary")}</div>
           <ExplorerAddr addr={state.beneficiary} label={state.beneficiary} />
         </div>
       </div>
       <div className="mt-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-        Withdrawal is reverted by the contract before unlockAt — the asset itself is locked, not just watched.
+        {t("Withdrawal is reverted by the contract before unlockAt — the asset itself is locked, not just watched.")}
       </div>
       {canWithdraw && (
         <div className="mt-6">
-          <ActionButton onClick={onWithdraw}>Withdraw unlocked tokens</ActionButton>
+          <ActionButton onClick={onWithdraw}>{t("Withdraw unlocked tokens")}</ActionButton>
           <TxProgress state={withdrawTx.state} error={withdrawTx.error} />
           {withdrawTx.hash && <div className="mt-2"><ExplorerTx hash={withdrawTx.hash} /></div>}
         </div>
@@ -350,8 +371,9 @@ function LockView({ state, refresh }: { state: LockState; entryTx?: string; entr
 }
 
 // ── AIRDROP RESERVE ────────────────────────────────────────────────────────
-function AirdropView({ state }: { state: AirdropState; entryTx?: string; entryBlock?: bigint; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
+function AirdropView({ state }: { state: AirdropState; meta: ReturnType<typeof loadLocalMeta>; refresh: () => void }) {
   const publicClient = usePublicClient();
+  const t = useT();
   const { data: meta } = useQuery({
     queryKey: ["tokenMeta", state.token],
     queryFn: () => fetchTokenMeta(publicClient!, state.token),
@@ -367,19 +389,20 @@ function AirdropView({ state }: { state: AirdropState; entryTx?: string; entryBl
     <>
       <div className="mt-6 flex items-center gap-3 flex-wrap">
         <StatusBadge status="AIRDROP_RESERVE" />
-        <ExplorerAddr addr={state.creator} label={`creator ${shortAddr(state.creator)}`} />
+        <ExplorerAddr addr={state.creator} label={`${t("creator")} ${shortAddr(state.creator)}`} />
         <StatusBadge status={funded ? "RESERVED" : "FUNDING"} />
       </div>
       <div className="mt-8">
         <div className="tnum text-6xl font-bold">{fmtFull(reserved)}</div>
         <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground mt-2">
-          {meta?.symbol ?? "…"} reserved · target {fmtFull(target)} · {funded ? "FUNDED ✅" : `${pct.toFixed(1)}% funded`}
+          {meta?.symbol ?? "…"} · {t("reserved · target {target}", { target: fmtFull(target) })} ·{" "}
+          {funded ? t("FUNDED ✅") : t("{pct}% funded", { pct: pct.toFixed(1) })}
         </div>
       </div>
       <div className="mt-10 border border-border bg-card px-5 py-5">
         <ProgressBar pct={pct} />
         <div className="mt-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          Anyone can verify the reserve balance directly on X Layer. Merkle distribution: P1.
+          {t("Anyone can verify the reserve balance directly on X Layer. Merkle distribution: P1.")}
         </div>
       </div>
     </>
