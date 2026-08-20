@@ -1,5 +1,7 @@
 # CommitLayer
 
+**English** | [简体中文](README.zh-CN.md)
+
 **Promises are cheap. Fund them.**
 
 Turn crypto announcements into funded, executable commitments on X Layer.
