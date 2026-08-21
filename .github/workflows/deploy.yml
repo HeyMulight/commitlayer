@@ -37,7 +37,11 @@ jobs:
       - name: Add 404.html SPA fallback
         run: cp dist/index.html dist/404.html
 
+      # enablement: true auto-creates the Pages site on first run
+      # (GITHUB_TOKEN has pages:write via workflow permissions).
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
