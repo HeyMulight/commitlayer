@@ -5,13 +5,18 @@ import type { ReactNode } from "react";
 import { xLayerTestnet } from "@/lib/chains/xlayer";
 
 // Read RPCs: drpc allows wide eth_getLogs ranges (10k blocks); the official
-// endpoint caps at 100 blocks, so it serves as fallback. Env override wins.
+// endpoints cap at 100 blocks, so they serve as fallback. Env override wins.
+// Official endpoints per current OKX / X Layer docs:
+//   https://testrpc.xlayer.tech/terigon
+//   https://xlayertestrpc.okx.com/terigon
 const envRpc = import.meta.env.VITE_XLAYER_TESTNET_RPC as string | undefined;
 const readRpcs = Array.from(
   new Set(
     [
       envRpc,
       "https://xlayer-testnet.drpc.org",
+      "https://testrpc.xlayer.tech/terigon",
+      "https://xlayertestrpc.okx.com/terigon",
       "https://testrpc.xlayer.tech",
     ].filter(Boolean) as string[]
   )

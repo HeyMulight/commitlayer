@@ -23,7 +23,7 @@ async function waitMined(provider, hash, timeoutMs = 240_000) {
   throw new Error("timeout waiting for " + hash);
 }
 
-const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech";
+const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech/terigon";
 const provider = new ethers.JsonRpcProvider(rpc, 1952, { staticNetwork: true });
 const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 const c = new ethers.Contract(VAULT, artifact("BuybackCommitment").abi, wallet);

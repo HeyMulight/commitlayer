@@ -1,12 +1,14 @@
 import { defineChain } from "viem";
 
 // X Layer Testnet (Terigon) — chain id 1952, gas token OKB.
-// Verified against public chain registries & OKX ecosystem docs (Aug 2026).
+// Official RPC endpoints per current OKX / X Layer docs (Aug 2026):
+//   https://testrpc.xlayer.tech/terigon
+//   https://xlayertestrpc.okx.com/terigon
 // Legacy chain id 195 is the retired testnet. Always confirm against official
 // OKX / X Layer docs before mainnet work.
 const rpc =
   (import.meta.env.VITE_XLAYER_TESTNET_RPC as string | undefined) ||
-  "https://testrpc.xlayer.tech";
+  "https://testrpc.xlayer.tech/terigon";
 
 export const XLAYER_TESTNET_RPC = rpc;
 export const XLAYER_EXPLORER = "https://www.oklink.com/xlayer-test";
@@ -16,7 +18,14 @@ export const xLayerTestnet = defineChain({
   name: "X Layer Testnet",
   nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
   rpcUrls: {
-    default: { http: [rpc, "https://xlayer-testnet.drpc.org"] },
+    default: {
+      http: [
+        rpc,
+        "https://testrpc.xlayer.tech/terigon",
+        "https://xlayertestrpc.okx.com/terigon",
+        "https://xlayer-testnet.drpc.org",
+      ],
+    },
   },
   blockExplorers: {
     default: { name: "OKLink", url: XLAYER_EXPLORER },

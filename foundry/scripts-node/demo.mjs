@@ -17,7 +17,7 @@ const D = JSON.parse(fs.readFileSync(deploymentsPath, "utf8"));
 
 const pk = process.env.PRIVATE_KEY;
 if (!pk) { console.error("PRIVATE_KEY env required."); process.exit(1); }
-const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech";
+const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech/terigon";
 
 const ANNOUNCEMENT =
   "We will use at least 100,000 USDC to repurchase ABC before August 31.";

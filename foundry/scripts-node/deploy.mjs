@@ -1,6 +1,6 @@
 // Deploy CommitLayer contracts to X Layer Testnet without Foundry.
 // Usage:
-//   PRIVATE_KEY=0x... XLAYER_TESTNET_RPC=https://testrpc.xlayer.tech node scripts-node/deploy.mjs
+//   PRIVATE_KEY=0x... XLAYER_TESTNET_RPC=https://testrpc.xlayer.tech/terigon node scripts-node/deploy.mjs
 // Requires: compiled artifacts in foundry/out/ (node scripts-node/compile.mjs first)
 // Writes: ../deployments/xlayer-testnet.json
 import { createRequire } from "node:module";
@@ -19,7 +19,7 @@ if (!pk) {
   console.error("PRIVATE_KEY env required (testnet key with test OKB for gas).");
   process.exit(1);
 }
-const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech";
+const rpc = process.env.XLAYER_TESTNET_RPC || "https://testrpc.xlayer.tech/terigon";
 
 async function main() {
   const provider = new ethers.JsonRpcProvider(rpc, 1952);

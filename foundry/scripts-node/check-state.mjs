@@ -1,6 +1,6 @@
 import { JsonRpcProvider, Contract, formatUnits } from "ethers";
 
-const RPCS = [process.env.XLAYER_TESTNET_RPC, "https://xlayer-testnet.drpc.org", "https://testrpc.xlayer.tech"].filter(Boolean);
+const RPCS = [process.env.XLAYER_TESTNET_RPC, "https://xlayer-testnet.drpc.org", "https://testrpc.xlayer.tech/terigon"].filter(Boolean);
 const REGISTRY = "0xb527F961c24A73b7deb11aa397b83dC0541da410";
 const USDT = "0x19b13Fb665c2740616B19badeaA951438F3973A9";
 const DEPLOYER = "0xdc885E8f49B8F12a9bEd10df03942bEe05eEAF70";

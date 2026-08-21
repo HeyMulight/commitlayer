@@ -78,11 +78,11 @@ Demo mode (`VITE_DEMO_MODE=true`) auto-fills samples and shows a banner. **It ne
 |---|---|
 | Chain ID | **1952** (0x7a0) |
 | Gas | OKB |
-| RPC | `https://testrpc.xlayer.tech` (override via `VITE_XLAYER_TESTNET_RPC`) |
+| RPC (official) | `https://testrpc.xlayer.tech/terigon` · `https://xlayertestrpc.okx.com/terigon` (override via `VITE_XLAYER_TESTNET_RPC`; the app also falls back to `https://xlayer-testnet.drpc.org` for wide `eth_getLogs` ranges) |
 | Explorer | `https://www.oklink.com/xlayer-test` |
 | Faucet | OKX official faucet (account required) |
 
-> Chain parameters verified against public chain registries (Aug 2026). Legacy testnet chain id 195 is retired. **Always re-check official OKX / X Layer docs before mainnet work.**
+> Chain parameters and RPC endpoints verified against the official OKX / X Layer docs (Aug 2026). Legacy testnet chain id 195 is retired. **Always re-check official OKX / X Layer docs before mainnet work.**
 
 ## Contract Addresses
 

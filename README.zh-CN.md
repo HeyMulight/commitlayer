@@ -78,11 +78,11 @@ Demo 模式（`VITE_DEMO_MODE=true`）自动填充示例并显示横幅。**它�
 |---|---|
 | Chain ID | **1952**（0x7a0） |
 | Gas | OKB |
-| RPC | `https://testrpc.xlayer.tech`（可用 `VITE_XLAYER_TESTNET_RPC` 覆盖） |
+| RPC（官方） | `https://testrpc.xlayer.tech/terigon` · `https://xlayertestrpc.okx.com/terigon`（可用 `VITE_XLAYER_TESTNET_RPC` 覆盖；应用还会回退到 `https://xlayer-testnet.drpc.org` 以支持大范围 `eth_getLogs`） |
 | 浏览器 | `https://www.oklink.com/xlayer-test` |
 | 水龙头 | OKX 官方 faucet（需要账号） |
 
-> 链参数已对照公开 chain registry 核实（2026 年 8 月）。旧测试网 chain id 195 已退役。**做任何主网工作前，务必重新核对 OKX / X Layer 官方文档。**
+> 链参数与 RPC 端点已对照 OKX / X Layer 官方文档核实（2026 年 8 月）。旧测试网 chain id 195 已退役。**做任何主网工作前，务必重新核对 OKX / X Layer 官方文档。**
 
 ## 合约地址
 
