@@ -23,10 +23,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: 22
 
-      - run: npm ci
+      # npm 10.x (Node 20) hits "Exit handler never called" on this tree;
+      # Node 22's npm works. Fallback to npm install just in case.
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
       # --base=/<repo>/ makes asset URLs work under username.github.io/<repo>/
       - name: Build (base = repo name)
