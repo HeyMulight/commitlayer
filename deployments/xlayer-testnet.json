@@ -16,21 +16,24 @@
     "MockSwapAdapter": "0x8cc44c6fc1e17f77ce6f2868cd386fb24d9748b6ecd106e1438d872041a87d19",
     "seedAdapterInventory": "0x1acec747eabce9263c6b10cac99033317090a1437acefe7e2f3e39db5d3216d1"
   },
-  "note": "X Layer Testnet demo assets — no real value. MockSwapAdapter is a demo router, NOT OKX DEX.",
+  "note": "X Layer Testnet demo assets \u2014 no real value. MockSwapAdapter is a demo router, NOT OKX DEX.",
   "demo": {
     "announcement": "We will use at least 100,000 USDC to repurchase ABC before August 31.",
     "commitmentType": "BUYBACK",
-    "commitment": "0xe00F8D4E210595d4a17fEFA730E484322Ce9155C",
+    "commitmentId": "1",
+    "commitment": "0x5766685c5a883fA289B38284815C51C5332A40e9",
     "creator": "0xdc885E8f49B8F12a9bEd10df03942bEe05eEAF70",
-    "deadline": 1789831808,
-    "sourceHash": "0x9eb5ae275f9e02d6607778fcc1821cc08e3a61607a08d60ef775adba31a8c2e7",
-    "termsHash": "0xa1ece077df034c1c2484f969228cb019b00aa5641c3439c415f62d71ac2bd543",
     "txs": {
-      "mint": "0x69c7b26b2c36e7538a427c21bc1e3407a6745add8d2fa77de7ddece71fa7f787",
-      "create": "0xc3bb013252ecf4ad2143caa3037a1c463dafee5c19025bf26531fb4b7c478136",
-      "approve": "0x639376fb9bae3422f1acf8be7398b37f3a6a4695bfea35bc8c687f00c273e810",
-      "fund": "0xb5d1350d792c412a21683105964a5c9dfda778e5316c7f44ec4fff05070a19b2",
-      "executeBuyback": "0x5939ac3d1a6f6bdc2ab2cde693a7589eb1ebe7e3ddbc6300a8e55a3ee27385bf"
-    }
+      "mint": "0x67521d24c96341731b646e0a16f6796c38b98d201a242f2fe1374c7e1b47da61",
+      "create": "0x903e42c47387fcc6a2e53439db3adb798aa7e98458a4c6ed8b60a4d373cf2416",
+      "approve": "0x88ce9056c6d25c97a3543c25446f103c3d03670895984dc0690a43b57fbd40fb",
+      "fund": "0x8305e74110ee41a77963d80b3b5d4d6bc101a8d75acfe77525543901abd7cc1c",
+      "executeBuyback": "0x281e8f324d8a3b209e386f1d4137b52c8a4ce0001ae3a893cbae7fbad6c01a99",
+      "executeBuyback2": "0x514582a0c02356af6d507289989a3927a4340b9c1a7405672094b14a48dfe9ca"
+    },
+    "note": "Second full onchain cycle (commitment id 1). USDT minted in tx 'mint'; two executeBuyback calls show progress 25% -> 50%.",
+    "deadline": 1789873657,
+    "sourceHash": "0x9eb5ae275f9e02d6607778fcc1821cc08e3a61607a08d60ef775adba31a8c2e7",
+    "termsHash": "0x4479e4266938aaf5f1094ace1006b9930346d023c74e3f08c380524f14a7c333"
   }
 }
