@@ -8,6 +8,12 @@
 
 > CommitLayer 是暂定名——产品名称只存在于一个地方：`src/config.ts`（`APP_NAME`）。
 
+![Commit Layer · X Layer / terms and evidence](.github/overview.svg)
+
+**先试一次**　先看中英文示例，标出承诺中的金额、期限与缺失条件。只阅读即可完成核对。演示模式下的签名仍可能发出测试网交易。
+
+[打开演示](https://heymulight.com/commitlayer/)
+
 ---
 
 ## CommitLayer 是什么？

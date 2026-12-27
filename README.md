@@ -1,12 +1,16 @@
 # CommitLayer
 
-**English** | [简体中文](README.zh-CN.md)
-
 **Promises are cheap. Fund them.**
 
 Turn crypto announcements into funded, executable commitments on X Layer.
 
 > CommitLayer is a working title — the product name lives in exactly one place: `src/config.ts` (`APP_NAME`).
+
+![Commit Layer · X Layer / terms and evidence](.github/overview.svg)
+
+**Try this**　Compare the sample announcement with its amount, deadline and missing fields. Reading needs no wallet. Demo transactions still use a real testnet.
+
+[Open the interface](https://heymulight.com/commitlayer/) · [简体中文](README.zh-CN.md)
 
 ---
 
